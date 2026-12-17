@@ -20,6 +20,8 @@ class Lexer:
         return self.source[self.current_position]
 
     def lookahead(self, n=1):
+        if self.current_position >= len(self.source):
+            return '\0'
         return self.source[self.current_position + n]
 
     def match(self, expected):
@@ -39,7 +41,7 @@ class Lexer:
             elif ch == ' ': pass
             elif ch == '\r': pass
             elif ch == '#':
-                while self.peek() != '\n':
+                while self.peek() != '\n' and not(self.current_position >= len(self.source)):
                     self.advance()
             elif ch == '(': self.add_token(TOK_LPAREN)
             elif ch == ')': self.add_token(TOK_RPAREN)
@@ -57,5 +59,16 @@ class Lexer:
             elif ch == ';': self.add_token(TOK_SEMICOLON)
             elif ch == '?': self.add_token(TOK_QUESTION)
             elif ch == '%': self.add_token(TOK_MOD)
+            elif ch == '=':
+                if self.match('='):
+                    self.add_token(TOK_EQ)
+            elif ch == '~':
+                self.add_token(TOK_NE if self.match('=') else TOK_NOT)
+            elif ch == '<':
+                self.add_token(TOK_LE if self.match('=') else TOK_LT)
+            elif ch == '>':
+                self.add_token(TOK_GE if self.match('=') else TOK_GT)
+            elif ch == ':':
+                self.add_token(TOK_ASSIGN if self.match('=') else TOK_COLON)
         return self.tokens
             
