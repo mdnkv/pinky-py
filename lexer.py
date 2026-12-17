@@ -17,6 +17,8 @@ class Lexer:
         return ch
 
     def peek(self):
+        if self.current_position >= len(self.source):
+            return '\0'
         return self.source[self.current_position]
 
     def lookahead(self, n=1):
@@ -31,6 +33,31 @@ class Lexer:
             return False
         self.current_position = self.current_position + 1
         return True
+
+    def handle_number(self):
+        while self.peek().isdigit():
+            self.advance()
+        if self.peek() == '.' and self.lookahead().isdigit():
+            self.advance()
+            while self.peek().isdigit():
+                self.advance()
+            self.add_token(TOK_FLOAT)
+        else:
+            self.add_token(TOK_INTEGER)
+
+    def handle_string(self, starting_quote):
+        while self.peek() != starting_quote and not (self.current_position >= len(self.source)):
+            self.advance()
+        if self.current_position >= len(self.source):
+            raise SyntaxError(f'[Line {self.current_line}] Unterminated string.')
+        self.advance()
+        self.add_token(TOK_STRING)
+
+    def handle_identifier(self):
+        while self.peek().isalnum() or self.peek() == '_':
+            self.advance()
+        self.add_token(TOK_IDENTIFIER)
+
 
     def tokenize(self):
         while self.current_position < len(self.source):
@@ -70,5 +97,11 @@ class Lexer:
                 self.add_token(TOK_GE if self.match('=') else TOK_GT)
             elif ch == ':':
                 self.add_token(TOK_ASSIGN if self.match('=') else TOK_COLON)
+            elif ch == '"' or ch == '\'':
+                self.handle_string(ch)
+            elif ch.isdigit():
+                self.handle_number()
+            elif ch.isalpha() or ch == '_':
+                self.handle_identifier()
         return self.tokens
             

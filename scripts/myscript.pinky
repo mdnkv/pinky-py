@@ -1,6 +1,10 @@
-# This is the comment
-+-**;  ;+
-# Another comment
-++ ++
-; ; ; 
-:= < ; >= <= : :
+# This is comment
+x := 50.01
+
+y := 12
+
+if x >= 0 then
+    println('Hello world')
+else
+    println('Something else')
+end
